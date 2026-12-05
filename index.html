@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" id="meta-theme">
+<title>Cuentas del Campo</title>
+<style>
+:root{
+  --bg:#ffffff;
+  --bg-soft:#f8fafc;
+  --bg-row:#fafbfd;
+  --bg-cart:#f3faf5;
+  --t:#0A1633;
+  --r:#B3122D;
+  --g:#0B5D2A;
+  --l:#C9CFDB;
+  --inv-bg:#0A1633;
+  --inv-t:#ffffff;
+  --scale:1;
+}
+html.dark{
+  --bg:#0f172a;
+  --bg-soft:#1e293b;
+  --bg-row:#162033;
+  --bg-cart:#132a1e;
+  --t:#f1f5f9;
+  --r:#f43f5e;
+  --g:#34d399;
+  --l:#334155;
+  --inv-bg:#1e293b;
+  --inv-t:#f8fafc;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:calc(20px * var(--scale))/1.35 "Segoe UI",Roboto,Verdana,sans-serif;padding-bottom:calc(92px * var(--scale) + env(safe-area-inset-bottom))}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:3px solid var(--t);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.head-left{min-width:0}
+h1{margin:0;font-size:calc(26px * var(--scale));color:var(--r)}
+header p{margin:0;font-size:calc(18px * var(--scale));text-transform:capitalize}
+.gear-btn{min-width:54px;min-height:54px;padding:8px 12px;border:3px solid var(--t);border-radius:12px;background:var(--bg);color:var(--t);font-size:calc(24px * var(--scale));font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gear-btn.on{background:var(--inv-bg);color:var(--inv-t)}
+.gear-btn:active{transform:scale(.96)}
+main{padding:0 14px 8px}
+h2{font-size:calc(22px * var(--scale));margin:0 0 6px}
+small{font-size:calc(18px * var(--scale))}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input{width:100%;min-height:calc(56px * var(--scale));font:inherit;font-size:calc(22px * var(--scale));padding:8px 12px;border:3px solid var(--t);border-radius:12px;background:var(--bg);color:var(--t)}
+input:focus,button:focus-visible{outline:4px solid #1F5BFF;outline-offset:2px}
+.b{min-height:calc(56px * var(--scale));font:inherit;font-weight:700;font-size:calc(20px * var(--scale));border:3px solid var(--t);background:var(--bg);color:var(--t);border-radius:12px;padding:8px 12px;cursor:pointer}
+.b:active{transform:scale(.97)}
+.b.sel,.b.p{background:var(--inv-bg);color:var(--inv-t)}
+.b.r{background:var(--r);border-color:var(--r);color:#fff}
+.b.g{background:var(--g);border-color:var(--g);color:#fff}
+html.dark .b.g{color:#052e16}
+.b.w{color:var(--r);border-color:var(--r)}
+.b.s{min-height:calc(48px * var(--scale));font-size:calc(17px * var(--scale));padding:6px 10px}
+.b.full{width:100%;margin-top:12px}
+.b.big{min-height:calc(76px * var(--scale));font-size:calc(24px * var(--scale))}
+.card{border:3px solid var(--t);border-radius:14px;padding:14px;margin:14px 0;background:var(--bg)}
+.sum,.half{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;margin-top:14px;background:var(--inv-bg);color:var(--inv-t);border:3px solid var(--t)}
+.sum div,.half div{padding:12px;display:flex;flex-direction:column;gap:2px}
+.sum b,.half b{font-size:calc(32px * var(--scale));line-height:1.1}
+.half{background:var(--bg);color:var(--t);border:3px solid var(--g)}
+.half b{color:var(--g)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.sum2{display:flex;justify-content:space-between;font-size:calc(28px * var(--scale));font-weight:800;margin:8px 0 12px}
+.row,.row2,.grid2{display:grid;gap:10px;margin-top:10px}
+.row{grid-template-columns:repeat(3,1fr)}.row2,.grid2{grid-template-columns:1fr 1fr}
+.row3{display:grid;grid-template-columns:1fr 2fr 2fr;gap:10px}
+.item{border:3px solid var(--l);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:8px;background:var(--bg)}
+.amt{font-size:calc(28px * var(--scale));font-weight:800}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--l)}
+.ln b{font-size:calc(26px * var(--scale));white-space:nowrap}
+.ln.big{border:0;font-weight:800;padding-top:14px}.ln.big b{font-size:calc(34px * var(--scale));color:var(--g)}
+.ln.big b.neg{color:var(--r)}
+.note{border-left:6px solid var(--r);padding:6px 12px;font-weight:600}
+.empty{text-align:center;padding:18px;border:3px dashed var(--l);border-radius:12px}
+summary{font-weight:700;cursor:pointer;min-height:44px}
+pre{white-space:pre-wrap;font:inherit;font-size:calc(18px * var(--scale));margin:8px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:3px solid var(--t);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{min-height:calc(72px * var(--scale));border:0;border-right:2px solid var(--l);background:var(--bg);color:var(--t);font:inherit;font-size:calc(16px * var(--scale));font-weight:700;padding:4px 2px}
+nav button:last-child{border-right:0}
+nav button span{display:block;font-size:calc(26px * var(--scale));line-height:1.1}
+nav button.on{background:var(--inv-bg);color:var(--inv-t)}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(92px * var(--scale) + env(safe-area-inset-bottom));background:var(--inv-bg);color:var(--inv-t);border:2px solid var(--t);padding:14px;border-radius:12px;font-weight:700;text-align:center;z-index:9}
+.stk{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;margin-top:10px;border-bottom:3px solid var(--t)}
+.stk .grid2{margin-top:6px}
+.bd-row{border:2px solid var(--l);border-radius:10px;padding:10px;margin:8px 0;background:var(--bg-row)}
+.bd-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.bd-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.note2{margin:10px 0 0;font-weight:700}
+.panel{border:3px solid var(--t);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg-soft)}
+.v-cart{border:3px solid var(--g);border-radius:12px;padding:12px;margin:14px 0 6px;background:var(--bg-cart)}
+.v-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:2px solid var(--l)}
+.v-line:last-of-type{border-bottom:0}
+.opt-drawer{margin:12px 14px 0;border:3px solid var(--t);border-radius:14px;padding:14px;background:var(--bg-soft)}
+.scale-bar{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;align-items:center;margin-top:8px}
+.scale-val{text-align:center;font-weight:800;font-size:calc(22px * var(--scale));padding:10px;border:2px solid var(--l);border-radius:10px;background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-left"><h1>Cuentas del Campo</h1><p id="hoy"></p></div>
+  <button id="optBtn" class="gear-btn" onclick="toggleOpts()" aria-label="Opciones de pantalla" title="Opciones de pantalla">⚙️</button>
+</header>
+<div id="optPanel" class="opt-drawer" hidden></div>
+<main id="app"></main>
+<div id="toast" hidden></div>
+<nav>
+<button data-t="c" onclick="go('c')"><span>🍓</span>Cosecha</button>
+<button data-t="v" onclick="go('v')"><span>🧺</span>Ventas</button>
+<button data-t="g" onclick="go('g')"><span>⛽</span>Gastos</button>
+<button data-t="x" onclick="go('x')"><span>✅</span>Cierre del Día</button>
+</nav>
+<script>
+const K='cuentasDelCampo.v1';
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=Object.assign({w:[],v:[],g:[],h:[],n:1,ui:{dark:false,scale:1}},S||{});
+if(!S.ui)S.ui={dark:false,scale:1};
+if(typeof S.ui.dark!=='boolean')S.ui.dark=false;
+if(typeof S.ui.scale!=='number'||S.ui.scale<0.85||S.ui.scale>1.4)S.ui.scale=1;
+if(!S.cat||!S.cat.length)S.cat=[{id:1000001,n:'Primera',p:S.p||700,s:0},{id:1000002,n:'Segunda',p:500,s:0}];
+S.w.forEach(w=>{if(!w.b)w.b=w.c?[{k:1000001,p:S.p||700,q:w.c}]:[];delete w.c});
+S.v.forEach(x=>{
+  if(x.k===undefined)x.k=0;
+  if(!Array.isArray(x.items)||!x.items.length){
+    x.items=[{k:x.k,c:x.c||0,tot:x.tot||0}];
+  }
+});
+delete S.p;
+let tab='c',optOpen=false,cf={k:S.cat[0].id,editW:null,editCat:false,confirmDelW:null},vf={ch:'Feria',cli:'',mode:'caja',paid:true,k:S.cat[0].id,items:[]},gf={cat:'Bencina/Transporte',name:''},xf={confirmDelH:null},tm;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
+const m=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('es-CL');
+const hoy=()=>new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('No se pudo guardar. Revisa el espacio del teléfono.')}};
+function applyUI(){
+  document.documentElement.classList.toggle('dark',!!S.ui.dark);
+  document.documentElement.style.setProperty('--scale',String(S.ui.scale));
+  const mt=$('meta-theme');if(mt)mt.content=S.ui.dark?'#0f172a':'#ffffff';
+}
+function toggleOpts(){optOpen=!optOpen;renderOpts()}
+function setDark(val){S.ui.dark=!!val;applyUI();save();renderOpts()}
+function chgScale(delta){
+  if(delta===0)S.ui.scale=1;
+  else S.ui.scale=Math.min(1.35,Math.max(0.85,Math.round((S.ui.scale+delta)*100)/100));
+  applyUI();save();renderOpts();
+}
+function renderOpts(){
+  const btn=$('optBtn'),pnl=$('optPanel');
+  if(!btn||!pnl)return;
+  btn.classList.toggle('on',optOpen);
+  pnl.hidden=!optOpen;
+  if(!optOpen){pnl.innerHTML='';return}
+  const pct=Math.round(S.ui.scale*100);
+  pnl.innerHTML=`<div class="top">
+    <h2 style="margin:0">Opciones de pantalla</h2>
+    <button class="b s" onclick="toggleOpts()">Cerrar</button>
+  </div>
+  <label>Color de fondo</label>
+  <div class="row2">
+    <button class="b ${!S.ui.dark?'sel':''}" onclick="setDark(false)">☀️ Claro</button>
+    <button class="b ${S.ui.dark?'sel':''}" onclick="setDark(true)">🌙 Oscuro</button>
+  </div>
+  <label>Tamaño de letra y botones</label>
+  <div class="scale-bar">
+    <button class="b" onclick="chgScale(-0.1)">A−</button>
+    <div class="scale-val">${pct}%</div>
+    <button class="b" onclick="chgScale(0.1)">A+</button>
+  </div>
+  ${pct!==100?`<button class="b s full" onclick="chgScale(0)">Volver a tamaño normal (100%)</button>`:''}`;
+}
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tm);tm=setTimeout(()=>t.hidden=true,2600)}
+const cat=id=>S.cat.find(c=>c.id===id);
+const kn=id=>cat(id)?cat(id).n:'Sin categoría';
+const wq=w=>w.b.reduce((a,e)=>a+e.q,0),wm=w=>w.b.reduce((a,e)=>a+e.q*e.p,0);
+const vItems=x=>(Array.isArray(x.items)&&x.items.length)?x.items:[{k:x.k,c:x.c||0,tot:x.tot||0}];
+const vDesc=x=>vItems(x).map(it=>it.c+' de '+kn(it.k)).join(' + ');
+const gLabel=x=>x.cat==='Otros'&&x.name?'Otros — '+x.name:x.cat;
+function brk(o){const ks=S.cat.map(c=>c.id).filter(k=>o[k]);Object.keys(o).forEach(k=>{if(o[k]&&!ks.includes(+k))ks.push(+k)});return ks.map(k=>o[k]+' de '+kn(k)).join(', ')||'sin cajas'}
+function tot(){const hv={},sv={};let cj=0,pago=0,cv=0,ven=0,pen=0;
+  S.w.forEach(w=>w.b.forEach(e=>{cj+=e.q;pago+=e.q*e.p;hv[e.k]=(hv[e.k]||0)+e.q}));
+  S.v.forEach(x=>{
+    ven+=x.tot;
+    if(!x.paid)pen+=x.tot;
+    vItems(x).forEach(it=>{cv+=it.c;sv[it.k]=(sv[it.k]||0)+it.c});
+  });
+  const gas=S.g.reduce((a,x)=>a+x.m,0),gan=ven-pago-gas,a=Math.floor(gan/2);
+  return{cj,cv,hv,sv,pago,ven,pen,gas,gan,a,b:gan-a}}
+function pick(o,k,v,el){o[k]=v;[...el.parentNode.children].forEach(b=>b.classList.toggle('sel',b===el))}
+function go(t){tab=t;render();scrollTo(0,0)}
+function render(){
+  applyUI();
+  $('hoy').textContent=hoy();
+  renderOpts();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('app').innerHTML=({c:vC,v:vV,g:vG,x:vX})[tab]();
+}
+
+/* COSECHA */
+function vC(){
+  const t=tot();
+  if(!cat(cf.k))cf.k=S.cat[0].id;
+  const c=cat(cf.k);
+  return `
+<div class="sum"><div><small>Total cajas hoy</small><b>${t.cj}</b></div><div><small>Total a pagar a trabajadores</small><b>${m(t.pago)}</b></div></div>
+${t.cj?`<p class="note2">${brk(t.hv)}</p>`:''}
+<div class="stk"><b>Sumar cajas de:</b><div class="grid2">${S.cat.map(k=>`<button class="b ${k.id==cf.k?'sel':''}" onclick="setK(${k.id})">${esc(k.n)}</button>`).join('')}</div></div>
+<div class="card">
+  <label for="pc" style="margin-top:0">Pago por caja de ${esc(c.n)} ($)</label>
+  <input id="pc" inputmode="numeric" value="${c.p}" onchange="setP(this.value)">
+  <div class="row">${[600,700,800].map(v=>`<button class="b ${c.p==v?'sel':''}" onclick="setP(${v})">$${v}</button>`).join('')}</div>
+  <p style="margin:10px 0 0"><small>Si cambias el precio, solo vale para las cajas que sumes desde ahora.</small></p>
+  <div class="row2">
+    <button class="b" onclick="addK()">+ Categoría</button>
+    <button class="b" onclick="toggleEditCat()">${cf.editCat?'Cerrar nombre':'Cambiar nombre'}</button>
+  </div>
+  ${cf.editCat?`<div class="panel">
+    <label for="ncat" style="margin-top:0">Nombre de categoría (${esc(c.n)})</label>
+    <input id="ncat" value="${esc(c.n)}">
+    <button class="b p full" onclick="saveCatName()">Guardar nombre de categoría</button>
+  </div>`:''}
+  <button class="b s full" onclick="delK()">Quitar categoría ${esc(c.n)}</button>
+</div>
+${S.w.map((w,idx)=>`<div class="card">
+  <div class="top">
+    <h2>#${idx+1} — ${esc(w.n)}</h2>
+    <div>
+      <button class="b s" onclick="toggleEditW(${w.id})">${cf.editW===w.id?'Cerrar':'Cambiar nombre'}</button>
+      <button class="b s w" onclick="askDelW(${w.id})">Quitar</button>
+    </div>
+  </div>
+  ${cf.editW===w.id?`<div class="panel">
+    <label for="nw_${w.id}" style="margin-top:0">Nuevo nombre para ${esc(w.n)}</label>
+    <input id="nw_${w.id}" value="${esc(w.n)}">
+    <button class="b p full" onclick="saveWName(${w.id})">Guardar nombre</button>
+  </div>`:''}
+  ${cf.confirmDelW===w.id?`<div class="panel">
+    <p style="margin:0 0 8px"><b>¿Quitar a ${esc(w.n)}?</b>${wq(w)?' Lleva '+wq(w)+' cajas hoy y se perderán.':''}</p>
+    <div class="row2">
+      <button class="b r" onclick="delW(${w.id})">Sí, quitar</button>
+      <button class="b" onclick="cancelDelW()">Cancelar</button>
+    </div>
+  </div>`:''}
+  <div class="sum2"><span>${wq(w)} cajas</span><span>${m(wm(w))}</span></div>
+  ${w.b.map((e,bIdx)=>`<div class="bd-row">
+    <div class="bd-top">
+      <span><b>${esc(kn(e.k))}</b>: ${e.q} cajas × ${m(e.p)}</span>
+      <b>${m(e.q*e.p)}</b>
+    </div>
+    <div class="bd-acts">
+      <button class="b s" onclick="decBatch(${w.id},${bIdx})">−1 (${esc(kn(e.k))} ${m(e.p)})</button>
+      <button class="b s w" onclick="delBatch(${w.id},${bIdx})">Eliminar ${e.q} de ${m(e.p)}</button>
+    </div>
+  </div>`).join('')}
+  <div class="row3" style="margin-top:12px">
+    <button class="b big" onclick="box(${w.id},-1)">−1</button>
+    <button class="b big r" onclick="box(${w.id},1)">+1 Caja</button>
+    <button class="b big p" onclick="box(${w.id},5)">+5 Cajas</button>
+  </div>
+</div>`).join('')||'<p class="empty">Todavía no hay trabajadores. Escribe un nombre abajo y toca «Agregar trabajador».</p>'}
+<div class="card"><label for="nw" style="margin-top:0">Nuevo trabajador</label><input id="nw" placeholder="Ej: María"><button class="b p full" onclick="addW()">Agregar trabajador</button></div>`}
+
+function setK(id){cf.k=id;cf.editCat=false;render()}
+function setP(v){const n=num(v);if(!n){toast('Escribe un valor mayor a cero');return render()}cat(cf.k).p=n;save();render()}
+function box(id,d){const w=S.w.find(x=>x.id===id),k=cf.k;
+  if(d>0){const p=cat(k).p,e=w.b.find(e=>e.k==k&&e.p==p);if(e)e.q+=d;else w.b.push({k,p,q:d})}
+  else{const e=w.b.slice().reverse().find(e=>e.k==k);if(!e)return toast(w.n+' no tiene cajas de '+kn(k)+' para quitar');e.q--;if(!e.q)w.b=w.b.filter(x=>x!==e)}
+  save();render()}
+function decBatch(wId,bIdx){const w=S.w.find(x=>x.id===wId),e=w&&w.b[bIdx];if(!e)return;
+  e.q--;if(e.q<=0)w.b.splice(bIdx,1);save();render();toast('Quitada 1 caja de '+kn(e.k)+' ('+m(e.p)+')')}
+function delBatch(wId,bIdx){const w=S.w.find(x=>x.id===wId),e=w&&w.b[bIdx];if(!e)return;
+  const label=e.q+' cajas de '+kn(e.k)+' a '+m(e.p);w.b.splice(bIdx,1);save();render();toast('Eliminado: '+label)}
+function addW(){const n=$('nw').value.trim();if(!n)return toast('Escribe el nombre del trabajador');S.w.push({id:S.n++,n,b:[]});save();render();toast(n+' agregado ✔')}
+function toggleEditW(id){cf.editW=(cf.editW===id?null:id);cf.confirmDelW=null;render()}
+function saveWName(id){const w=S.w.find(x=>x.id===id),inp=$('nw_'+id);if(!w||!inp)return;
+  const n=inp.value.trim();if(!n)return toast('Escribe un nombre válido');w.n=n;cf.editW=null;save();render();toast('Nombre actualizado a '+n+' ✔')}
+function askDelW(id){cf.confirmDelW=(cf.confirmDelW===id?null:id);cf.editW=null;render()}
+function cancelDelW(){cf.confirmDelW=null;render()}
+function delW(id){S.w=S.w.filter(x=>x.id!==id);if(cf.editW===id)cf.editW=null;if(cf.confirmDelW===id)cf.confirmDelW=null;save();render();toast('Trabajador quitado ✔')}
+function toggleEditCat(){cf.editCat=!cf.editCat;render()}
+function saveCatName(){const c=cat(cf.k),inp=$('ncat');if(!c||!inp)return;
+  const n=inp.value.trim();if(!n)return toast('Escribe un nombre para la categoría');c.n=n;cf.editCat=false;save();render();toast('Categoría actualizada a '+n+' ✔')}
+function addK(){const n=(prompt('Nombre de la categoría nueva (ej: Tercera):')||'').trim();if(!n)return;
+  const p=num(prompt('¿Cuánto se paga por caja de '+n+'? ($)',String(cat(cf.k).p)));if(!p)return toast('Falta el precio');
+  const id=S.n++;S.cat.push({id,n,p,s:0});cf.k=id;save();render();toast('Categoría '+n+' agregada ✔')}
+function delK(){const c=cat(cf.k);if(S.cat.length<2)return toast('Debe quedar al menos una categoría');
+  if(S.w.some(w=>w.b.some(e=>e.k==c.id))||S.v.some(x=>vItems(x).some(it=>it.k==c.id)))return toast(c.n+' tiene cajas anotadas hoy. Primero cierra la jornada.');
+  if(confirm('¿Quitar la categoría '+c.n+'?')){S.cat=S.cat.filter(x=>x!==c);cf.k=S.cat[0].id;cf.editCat=false;save();render()}}
+
+/* VENTAS */
+function vV(){
+  const t=tot();
+  if(!cat(vf.k))vf.k=S.cat[0].id;
+  const cartBoxes=vf.items.reduce((a,it)=>a+it.c,0);
+  const cartTot=vf.items.reduce((a,it)=>a+it.tot,0);
+  return `
+<div class="sum"><div><small>Ingresos de hoy</small><b>${m(t.ven)}</b></div><div><small>Falta cobrar</small><b>${m(t.pen)}</b></div></div>
+${t.cv?`<p class="note2">Cajas vendidas: ${t.cv} — ${brk(t.sv)}</p>`:''}
+<div class="card"><h2>Anotar venta</h2>
+<label>¿Dónde se vendió?</label>
+<div class="grid2">${['Feria','Restaurante','Pedido Directo','Festividad'].map(c=>`<button class="b ${vf.ch==c?'sel':''}" onclick="pick(vf,'ch','${c}',this)">${c}</button>`).join('')}</div>
+<label for="vn">Nombre del cliente</label><input id="vn" value="${esc(vf.cli)}" oninput="vf.cli=this.value" placeholder="Ej: Restaurante El Puerto">
+
+${vf.items.length?`<div class="v-cart">
+  <b style="display:block;margin-bottom:6px;color:var(--g)">Cajas ya agregadas a este cliente:</b>
+  ${vf.items.map((it,idx)=>`<div class="v-line">
+    <span><b>${esc(kn(it.k))}</b>: ${it.c} cajas = <b>${m(it.tot)}</b></span>
+    <button class="b s w" onclick="remVItem(${idx})">Quitar</button>
+  </div>`).join('')}
+  <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:2px solid var(--g);font-weight:800">
+    <span>Acumulado: ${cartBoxes} cajas</span>
+    <span>${m(cartTot)}</span>
+  </div>
+</div>`:''}
+
+<label>${vf.items.length?'Agregar otra categoría de caja:':'¿Qué categoría de caja?'}</label>
+<div class="grid2">${S.cat.map(k=>`<button class="b ${k.id==vf.k?'sel':''}" onclick="selK(${k.id},this)">${esc(k.n)}</button>`).join('')}</div>
+<label for="vc">Cantidad de cajas (${esc(kn(vf.k))})</label><input id="vc" inputmode="numeric">
+<label>¿Cómo anotas el precio?</label>
+<div class="row2"><button class="b ${vf.mode=='caja'?'sel':''}" onclick="pick(vf,'mode','caja',this);modo()">Precio por caja</button><button class="b ${vf.mode=='total'?'sel':''}" onclick="pick(vf,'mode','total',this);modo()">Monto total</button></div>
+<div id="fp" ${vf.mode=='caja'?'':'hidden'}><label for="vp">Precio por caja ($)</label><input id="vp" inputmode="numeric" value="${cat(vf.k).s||''}"></div>
+<div id="ft" ${vf.mode=='total'?'':'hidden'}><label for="vt">Monto total ($)</label><input id="vt" inputmode="numeric"></div>
+<button class="b full" onclick="addMoreVItem()">+ Agregar otra categoría a esta venta</button>
+
+<label>¿Ya pagó?</label>
+<div class="row2"><button class="b ${vf.paid?'sel':''}" onclick="pick(vf,'paid',true,this)">Pagado</button><button class="b ${vf.paid?'':'sel'}" onclick="pick(vf,'paid',false,this)">Pendiente de pago</button></div>
+<button class="b r full" onclick="addV()">Guardar venta</button></div>
+<h2>Ventas de hoy</h2>
+${S.v.slice().reverse().map(x=>{
+  const cTot=vItems(x).reduce((a,it)=>a+it.c,0);
+  return `<div class="item"><div><b>${esc(x.cli)}</b><br>${x.ch}: ${cTot} cajas (${esc(vDesc(x))})</div><div class="amt">${m(x.tot)}</div>
+<button class="b ${x.paid?'g':'w'}" onclick="togV(${x.id})">${x.paid?'✔ Pagado':'Pendiente de pago'}</button>
+<button class="b s" onclick="delV(${x.id})">Borrar venta</button></div>`;
+}).join('')||'<p class="empty">Aún no hay ventas hoy.</p>'}`}
+
+function selK(id,el){pick(vf,'k',id,el);$('vp').value=cat(id).s||''}
+function modo(){$('fp').hidden=vf.mode!='caja';$('ft').hidden=vf.mode=='caja'}
+function readCurrentVItem(silent){
+  const c=num($('vc').value),pc=num($('vp').value),tt=vf.mode=='caja'?c*pc:num($('vt').value);
+  if(!c&&!tt)return null;
+  if(!c){if(!silent)toast('Escribe la cantidad de cajas');return false}
+  if(!tt){if(!silent)toast('Escribe el precio');return false}
+  if(vf.mode=='caja')cat(vf.k).s=pc;
+  return{k:vf.k,c,tot:tt};
+}
+function addMoreVItem(){
+  vf.cli=$('vn').value;
+  const item=readCurrentVItem(false);
+  if(!item){if(item===null)toast('Escribe cantidad de cajas y precio primero');return}
+  const ex=vf.items.find(it=>it.k===item.k);
+  if(ex){ex.c+=item.c;ex.tot+=item.tot}else{vf.items.push(item)}
+  const nextCat=S.cat.find(k=>k.id!==vf.k);
+  if(nextCat)vf.k=nextCat.id;
+  save();render();toast('Agregado: '+item.c+' de '+kn(item.k)+' ✔');
+}
+function remVItem(idx){
+  vf.cli=$('vn').value;
+  vf.items.splice(idx,1);
+  render();
+}
+function addV(){
+  vf.cli=$('vn').value;
+  const items=vf.items.slice();
+  const cur=readCurrentVItem(false);
+  if(cur===false)return;
+  if(cur){
+    const ex=items.find(it=>it.k===cur.k);
+    if(ex){ex.c+=cur.c;ex.tot+=cur.tot}else{items.push(cur)}
+  }
+  if(!items.length)return toast('Escribe la cantidad de cajas y el precio');
+  const totC=items.reduce((a,it)=>a+it.c,0);
+  const totM=items.reduce((a,it)=>a+it.tot,0);
+  S.v.push({id:S.n++,ch:vf.ch,k:items[0].k,items,cli:vf.cli.trim()||vf.ch,c:totC,tot:totM,paid:vf.paid});
+  vf.cli='';vf.items=[];
+  save();render();toast('Venta guardada ✔');
+}
+function togV(id){const x=S.v.find(v=>v.id===id);x.paid=!x.paid;save();render()}
+function delV(id){if(confirm('¿Borrar esta venta?')){S.v=S.v.filter(v=>v.id!==id);save();render()}}
+
+/* GASTOS */
+function vG(){const t=tot();return `
+<div class="sum"><div><small>Gastos de hoy</small><b>${m(t.gas)}</b></div><div><small>Anotados</small><b>${S.g.length}</b></div></div>
+<div class="card"><h2>Anotar gasto</h2><label>¿En qué se gastó?</label>
+<div class="grid2">${['Bencina/Transporte','Fertilizantes/Insumos','Agua/Luz','Otros'].map(c=>`<button class="b ${gf.cat==c?'sel':''}" onclick="pickGCat('${c}',this)">${c}</button>`).join('')}</div>
+<div id="fg_name" ${gf.cat==='Otros'?'':'hidden'}><label for="gname">Nombre del gasto</label><input id="gname" value="${esc(gf.name)}" oninput="gf.name=this.value" placeholder="Ej: Comida"></div>
+<label for="gm">Monto ($)</label><input id="gm" inputmode="numeric" placeholder="0">
+<label for="gn">Nota (opcional)</label><input id="gn" maxlength="60" placeholder="Ej: 20 litros">
+<button class="b r full" onclick="addG()">Guardar gasto</button></div>
+<h2>Gastos de hoy</h2>
+${S.g.slice().reverse().map(x=>`<div class="item"><div><b>${esc(gLabel(x))}</b>${x.note?'<br>'+esc(x.note):''}</div><div class="amt">${m(x.m)}</div><button class="b s" onclick="delG(${x.id})">Borrar gasto</button></div>`).join('')||'<p class="empty">Aún no hay gastos hoy.</p>'}`}
+function pickGCat(c,el){pick(gf,'cat',c,el);const box=$('fg_name');if(box){box.hidden=(c!=='Otros');if(c==='Otros'&&$('gname'))$('gname').focus()}}
+function addG(){const n=num($('gm').value);if(!n)return toast('Escribe el monto');
+  const nm=gf.cat==='Otros'?($('gname')?$('gname').value.trim():gf.name.trim()):'';
+  S.g.push({id:S.n++,cat:gf.cat,name:nm,m:n,note:$('gn').value.trim()});gf.name='';save();render();toast('Gasto guardado ✔')}
+function delG(id){if(confirm('¿Borrar este gasto?')){S.g=S.g.filter(g=>g.id!==id);save();render()}}
+
+/* CIERRE */
+function vX(){const t=tot();return `
+<div class="card"><p style="margin:0 0 6px"><b>Cajas cosechadas:</b> ${t.cj}${t.cj?' — '+brk(t.hv):''}</p><p style="margin:0"><b>Cajas vendidas:</b> ${t.cv}${t.cv?' — '+brk(t.sv):''}</p></div>
+<div class="card"><div class="ln"><span>(+) Ventas del día</span><b>${m(t.ven)}</b></div>
+<div class="ln"><span>(−) Pago a trabajadores<br><small>${t.cj} cajas, según el valor de cada categoría</small></span><b>${m(t.pago)}</b></div>
+<div class="ln"><span>(−) Gastos del día</span><b>${m(t.gas)}</b></div>
+<div class="ln big"><span>(=) GANANCIA LÍQUIDA</span><b class="${t.gan<0?'neg':''}">${m(t.gan)}</b></div></div>
+${t.pen?`<p class="note">Ojo: ${m(t.pen)} de las ventas todavía están pendientes de cobro.</p>`:''}
+${t.gan<0?'<p class="note">Hoy hubo pérdida. Se reparte en partes iguales.</p>':''}
+<div class="half"><div><small>Mitad para Nosotros (50%)</small><b>${m(t.a)}</b></div><div><small>Mitad para el Socio (50%)</small><b>${m(t.b)}</b></div></div>
+<div class="panel"><p style="margin:0"><b>Aviso importante:</b> Debes tocar <b>«Guardar y cerrar jornada»</b> antes de copiar el resumen o exportar el historial a Excel para que todos los datos ingresados hoy se actualicen y queden incluidos. Si no lo guardas y cierras, se copiarán o exportarán solo los datos anteriores.</p></div>
+<button class="b r full" onclick="copiar()">Copiar resumen para WhatsApp</button>
+<button class="b p full" onclick="cerrar()">Guardar y cerrar jornada</button>
+<button class="b full" onclick="csv()">Exportar historial a CSV/Excel</button>
+<h2 style="margin-top:22px">Historial de días cerrados</h2>
+${S.h.slice().reverse().slice(0,90).map(h=>`<details class="card" open><summary>${esc(h.d)}: ${m(h.gan)}</summary><pre>${esc(h.txt)}</pre>
+<div class="row2" style="margin-top:12px">
+  <button class="b s" onclick="copiarDia(${h.id})">Copiar resumen de este día</button>
+  <button class="b s" onclick="csvDia(${h.id})">Exportar CSV de este día</button>
+</div>
+${xf.confirmDelH===h.id?`<div class="panel">
+  <p style="margin:0 0 8px"><b>¿Seguro que quieres borrar el cierre de ${esc(h.d)}?</b></p>
+  <button class="b r full" onclick="delH(${h.id})">Confirmar eliminación de datos guardados del día</button>
+  <button class="b full" onclick="cancelDelH()">Cancelar</button>
+</div>`:`<button class="b s w full" onclick="askDelH(${h.id})">Eliminar historial de este día</button>`}
+</details>`).join('')||'<p class="empty">Cuando cierres tu primera jornada, aparecerá aquí.</p>'}`}
+function askDelH(id){xf.confirmDelH=(xf.confirmDelH===id?null:id);render()}
+function cancelDelH(){xf.confirmDelH=null;render()}
+function delH(id){S.h=S.h.filter(h=>h.id!==id);if(xf.confirmDelH===id)xf.confirmDelH=null;save();render();toast('Historial del día eliminado ✔')}
+function copiarTexto(s){
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(()=>toast('Resumen copiado ✔'),()=>fb(s));else fb(s)
+}
+function copiarDia(id){const h=S.h.find(x=>x.id===id);if(!h)return;copiarTexto(h.txt)}
+function filasDia(h,clean){
+  const rows=[
+    ['RESUMEN GENERAL POR JORNADA'],
+    ['Fecha','Cajas cosechadas','Detalle cosecha','Cajas vendidas','Detalle ventas','Ventas','Por cobrar','Pago trabajadores','Gastos','Ganancia liquida','Mitad nosotros','Mitad socio'],
+    [h.iso,h.cj,clean(h.hc),h.cv||0,clean(h.vc),h.ven,h.pen,h.pago,h.gas,h.gan,h.a,h.b],
+    [],
+    ['DETALLE POR TRABAJADOR'],
+    ['Fecha','N° Trabajador','Nombre Trabajador','Cajas Realizadas','Detalle por Categoria','Monto Pagado']
+  ];
+  if(Array.isArray(h.wd)&&h.wd.length){
+    h.wd.forEach(w=>rows.push([h.iso,w.num,clean(w.n),w.c,clean(w.det),w.pago]));
+  }else if(h.txt){
+    const lines=h.txt.split('\n');let inC=false,idx=0,cur=null;
+    lines.forEach(ln=>{
+      if(ln==='*COSECHA*'){inC=true;return}
+      if(ln.startsWith('*Total cajas:'))inC=false;
+      if(!inC)return;
+      const m1=ln.match(/^• (?:#\d+\s+)?(.+?):\s+(\d+)\s+cajas\s+=\s+\$?([\d.]+)/);
+      if(m1){if(cur)rows.push(cur);idx++;cur=[h.iso,idx,clean(m1[1]),+m1[2],'',num(m1[3])]}
+      else if(cur&&ln.startsWith('    ')){cur[4]+=(cur[4]?' | ':'')+clean(ln.trim())}
+    });
+    if(cur)rows.push(cur);
+  }
+  return rows;
+}
+function descargarCsv(rows,nombre){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=nombre;document.body.appendChild(a);a.click();a.remove();toast('Archivo descargado ✔')
+}
+function csvDia(id){const h=S.h.find(x=>x.id===id);if(!h)return;
+  const clean=v=>String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' ');
+  descargarCsv(filasDia(h,clean),'cuentas-del-campo-'+(h.iso||'dia')+'.csv')
+}
+function txt(){const t=tot(),L=['🍓 *CUENTAS DEL CAMPO*',hoy(),'','*COSECHA*'];
+  S.w.filter(w=>wq(w)).forEach((w,i)=>{L.push('• #'+(i+1)+' '+w.n+': '+wq(w)+' cajas = '+m(wm(w)));w.b.forEach(e=>L.push('    '+kn(e.k)+': '+e.q+' × '+m(e.p)))});
+  if(!t.cj)L.push('• Sin cosecha');
+  L.push('*Total cajas: '+t.cj+(t.cj?' — '+brk(t.hv):'')+'*','Pago a trabajadores: '+m(t.pago),'','*VENTAS*');
+  S.v.forEach(x=>{
+    const cTot=vItems(x).reduce((a,it)=>a+it.c,0);
+    L.push('• '+x.cli+' ('+x.ch+'): '+cTot+' cajas ('+vDesc(x)+') = '+m(x.tot)+' - '+(x.paid?'Pagado':'PENDIENTE'));
+  });
+  if(!S.v.length)L.push('• Sin ventas');
+  L.push('*Cajas vendidas: '+t.cv+(t.cv?' — '+brk(t.sv):'')+'*','Total ventas: '+m(t.ven),'','*GASTOS*');
+  S.g.forEach(x=>L.push('• '+gLabel(x)+(x.note?' ('+x.note+')':'')+': '+m(x.m)));if(!S.g.length)L.push('• Sin gastos');
+  L.push('Total gastos: '+m(t.gas),'','*RESUMEN*','Ventas: '+m(t.ven),'Trabajadores: -'+m(t.pago),'Gastos: -'+m(t.gas),'*GANANCIA LÍQUIDA: '+m(t.gan)+'*','','Mitad Nosotros (50%): '+m(t.a),'Mitad Socio (50%): '+m(t.b));
+  if(t.pen)L.push('','Pendiente de cobro: '+m(t.pen));return L.join('\n')}
+function copiar(){copiarTexto(txt())}
+function fb(s){const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();toast(ok?'Resumen copiado ✔':'No se pudo copiar')}
+function cerrar(){const t=tot();
+  if(!t.cj&&!S.v.length&&!S.g.length)return toast('No hay nada que guardar hoy');
+  if(!confirm('¿Cerrar la jornada? Los contadores de hoy quedarán en cero.'))return;
+  const wd=S.w.filter(w=>wq(w)).map((w,i)=>({
+    num:i+1,
+    n:w.n,
+    c:wq(w),
+    det:w.b.map(e=>kn(e.k)+': '+e.q+' ('+m(e.p)+')').join(' | '),
+    pago:wm(w)
+  }));
+  S.h.push({id:S.n++,d:hoy(),iso:new Date().toLocaleDateString('en-CA'),cj:t.cj,hc:brk(t.hv),cv:t.cv,vc:brk(t.sv),ven:t.ven,pen:t.pen,pago:t.pago,gas:t.gas,gan:t.gan,a:t.a,b:t.b,wd,txt:txt()});
+  S.w.forEach(w=>w.b=[]);S.v=[];S.g=[];save();render();scrollTo(0,0);toast('Jornada guardada ✔ Listo para mañana')}
+function csv(){if(!S.h.length)return toast('Todavía no hay días guardados');
+  const clean=v=>String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' ');
+  const R=[
+    ['RESUMEN GENERAL POR JORNADA'],
+    ['Fecha','Cajas cosechadas','Detalle cosecha','Cajas vendidas','Detalle ventas','Ventas','Por cobrar','Pago trabajadores','Gastos','Ganancia liquida','Mitad nosotros','Mitad socio']
+  ].concat(S.h.map(h=>[h.iso,h.cj,clean(h.hc),h.cv||0,clean(h.vc),h.ven,h.pen,h.pago,h.gas,h.gan,h.a,h.b]));
+  R.push([],['DETALLE POR TRABAJADOR'],['Fecha','N° Trabajador','Nombre Trabajador','Cajas Realizadas','Detalle por Categoria','Monto Pagado']);
+  S.h.forEach(h=>{
+    if(Array.isArray(h.wd)&&h.wd.length){
+      h.wd.forEach(w=>R.push([h.iso,w.num,clean(w.n),w.c,clean(w.det),w.pago]));
+    }else if(h.txt){
+      const lines=h.txt.split('\n');let inC=false,idx=0,cur=null;
+      lines.forEach(ln=>{
+        if(ln==='*COSECHA*'){inC=true;return}
+        if(ln.startsWith('*Total cajas:'))inC=false;
+        if(!inC)return;
+        const m1=ln.match(/^• (?:#\d+\s+)?(.+?):\s+(\d+)\s+cajas\s+=\s+\$?([\d.]+)/);
+        if(m1){if(cur)R.push(cur);idx++;cur=[h.iso,idx,clean(m1[1]),+m1[2],'',num(m1[3])]}
+        else if(cur&&ln.startsWith('    ')){cur[4]+=(cur[4]?' | ':'')+clean(ln.trim())}
+      });
+      if(cur)R.push(cur);
+    }
+  });
+  descargarCsv(R,'historial-cuentas-del-campo.csv')}
+render();
+</script>
+</body>
+</html>
