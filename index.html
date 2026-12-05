@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" id="meta-theme">
 <title>Cuentas del Campo</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 :root{
   --bg:#ffffff;
@@ -407,12 +408,12 @@ ${t.gan<0?'<p class="note">Hoy hubo pérdida. Se reparte en partes iguales.</p>'
 <div class="panel"><p style="margin:0"><b>Aviso importante:</b> Debes tocar <b>«Guardar y cerrar jornada»</b> antes de copiar el resumen o exportar el historial a Excel para que todos los datos ingresados hoy se actualicen y queden incluidos. Si no lo guardas y cierras, se copiarán o exportarán solo los datos anteriores.</p></div>
 <button class="b r full" onclick="copiar()">Copiar resumen para WhatsApp</button>
 <button class="b p full" onclick="cerrar()">Guardar y cerrar jornada</button>
-<button class="b full" onclick="csv()">Exportar historial a CSV/Excel</button>
+<button class="b full" onclick="csv()">Exportar historial a Excel (.xlsx)</button>
 <h2 style="margin-top:22px">Historial de días cerrados</h2>
 ${S.h.slice().reverse().slice(0,90).map(h=>`<details class="card" open><summary>${esc(h.d)}: ${m(h.gan)}</summary><pre>${esc(h.txt)}</pre>
 <div class="row2" style="margin-top:12px">
   <button class="b s" onclick="copiarDia(${h.id})">Copiar resumen de este día</button>
-  <button class="b s" onclick="csvDia(${h.id})">Exportar CSV de este día</button>
+  <button class="b s" onclick="csvDia(${h.id})">Exportar Excel de este día</button>
 </div>
 ${xf.confirmDelH===h.id?`<div class="panel">
   <p style="margin:0 0 8px"><b>¿Seguro que quieres borrar el cierre de ${esc(h.d)}?</b></p>
@@ -427,38 +428,143 @@ function copiarTexto(s){
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(()=>toast('Resumen copiado ✔'),()=>fb(s));else fb(s)
 }
 function copiarDia(id){const h=S.h.find(x=>x.id===id);if(!h)return;copiarTexto(h.txt)}
-function filasDia(h,clean){
-  const rows=[
-    ['RESUMEN GENERAL POR JORNADA'],
-    ['Fecha','Cajas cosechadas','Detalle cosecha','Cajas vendidas','Detalle ventas','Ventas','Por cobrar','Pago trabajadores','Gastos','Ganancia liquida','Mitad nosotros','Mitad socio'],
-    [h.iso,h.cj,clean(h.hc),h.cv||0,clean(h.vc),h.ven,h.pen,h.pago,h.gas,h.gan,h.a,h.b],
-    [],
-    ['DETALLE POR TRABAJADOR'],
-    ['Fecha','N° Trabajador','Nombre Trabajador','Cajas Realizadas','Detalle por Categoria','Monto Pagado']
-  ];
-  if(Array.isArray(h.wd)&&h.wd.length){
-    h.wd.forEach(w=>rows.push([h.iso,w.num,clean(w.n),w.c,clean(w.det),w.pago]));
-  }else if(h.txt){
-    const lines=h.txt.split('\n');let inC=false,idx=0,cur=null;
-    lines.forEach(ln=>{
-      if(ln==='*COSECHA*'){inC=true;return}
-      if(ln.startsWith('*Total cajas:'))inC=false;
-      if(!inC)return;
-      const m1=ln.match(/^• (?:#\d+\s+)?(.+?):\s+(\d+)\s+cajas\s+=\s+\$?([\d.]+)/);
-      if(m1){if(cur)rows.push(cur);idx++;cur=[h.iso,idx,clean(m1[1]),+m1[2],'',num(m1[3])]}
-      else if(cur&&ln.startsWith('    ')){cur[4]+=(cur[4]?' | ':'')+clean(ln.trim())}
-    });
-    if(cur)rows.push(cur);
-  }
+function parseDetBoxes(str){
+  const out={};
+  if(!str||str==='sin cajas')return out;
+  str.split(',').forEach(part=>{
+    const m1=part.trim().match(/^(\d+)\s+de\s+(.+)$/);
+    if(m1)out[m1[2].trim()]=(out[m1[2].trim()]||0)+(+m1[1]);
+  });
+  return out;
+}
+function parseGastosTxt(txtStr){
+  const out={};
+  if(!txtStr)return out;
+  const lines=txtStr.split('\n');let inG=false;
+  lines.forEach(ln=>{
+    if(ln==='*GASTOS*'){inG=true;return}
+    if(ln.startsWith('Total gastos:'))inG=false;
+    if(!inG)return;
+    const m1=ln.match(/^•\s+(.+?):\s+\$?([\d.]+)/);
+    if(m1){
+      let catName=m1[1].replace(/\s*\([^)]*\)\s*$/,'').trim();
+      if(catName.startsWith('Otros'))catName='Otros';
+      out[catName]=(out[catName]||0)+num(m1[2]);
+    }
+  });
+  return out;
+}
+function extraerTrabajadores(listaH,clean){
+  const rows=[];
+  listaH.forEach(h=>{
+    if(Array.isArray(h.wd)&&h.wd.length){
+      h.wd.forEach(w=>rows.push([h.iso,w.num,clean(w.n),w.c,clean(w.det),w.pago]));
+    }else if(h.txt){
+      const lines=h.txt.split('\n');let inC=false,idx=0,cur=null;
+      lines.forEach(ln=>{
+        if(ln==='*COSECHA*'){inC=true;return}
+        if(ln.startsWith('*Total cajas:'))inC=false;
+        if(!inC)return;
+        const m1=ln.match(/^• (?:#\d+\s+)?(.+?):\s+(\d+)\s+cajas\s+=\s+\$?([\d.]+)/);
+        if(m1){if(cur)rows.push(cur);idx++;cur=[h.iso,idx,clean(m1[1]),+m1[2],'',num(m1[3])]}
+        else if(cur&&ln.startsWith('    ')){cur[4]+=(cur[4]?' | ':'')+clean(ln.trim())}
+      });
+      if(cur)rows.push(cur);
+    }
+  });
   return rows;
 }
-function descargarCsv(rows,nombre){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-  a.download=nombre;document.body.appendChild(a);a.click();a.remove();toast('Archivo descargado ✔')
+function construirHojaResumen(listaH){
+  let sumCj=0,sumCv=0,sumVen=0,sumPen=0,sumPago=0,sumGas=0,sumGan=0,sumA=0,sumB=0;
+  const hvTot={},svTot={},gasTot={};
+  listaH.forEach(h=>{
+    sumCj+=(h.cj||0);sumCv+=(h.cv||0);sumVen+=(h.ven||0);sumPen+=(h.pen||0);
+    sumPago+=(h.pago||0);sumGas+=(h.gas||0);sumGan+=(h.gan||0);sumA+=(h.a||0);sumB+=(h.b||0);
+    const hb=parseDetBoxes(h.hc);Object.keys(hb).forEach(k=>hvTot[k]=(hvTot[k]||0)+hb[k]);
+    const sb=parseDetBoxes(h.vc);Object.keys(sb).forEach(k=>svTot[k]=(svTot[k]||0)+sb[k]);
+    const gb=Array.isArray(h.gd)&&h.gd.length?h.gd.reduce((a,x)=>{const k=x.cat==='Otros'?'Otros':x.cat;a[k]=(a[k]||0)+x.m;return a},{}):parseGastosTxt(h.txt);
+    Object.keys(gb).forEach(k=>gasTot[k]=(gasTot[k]||0)+gb[k]);
+  });
+  const R=[
+    ['CUENTAS DEL CAMPO — RESUMEN VISUAL'],
+    ['Jornadas incluidas:',listaH.length,'','',''],
+    [],
+    ['1. BALANCE ACUMULADO DEL PERIODO','','','',''],
+    ['Concepto','Monto ($)','Detalle','',''],
+    ['(+) Total Ventas',sumVen,sumCv+' cajas vendidas','',''],
+    ['(−) Pago a Trabajadores',-sumPago,sumCj+' cajas cosechadas','',''],
+    ['(−) Gastos Operacionales',-sumGas,'Todos los gastos registrados','',''],
+    ['(=) GANANCIA LIQUIDA',sumGan,sumGan>=0?'Resultado positivo':'Resultado con perdida','',''],
+    ['Mitad Nosotros (50%)',sumA,'','',''],
+    ['Mitad Socio (50%)',sumB,'','',''],
+    ['Pendiente por Cobrar',sumPen,sumPen>0?'Ventas aun sin cobrar':'Todo cobrado','',''],
+    [],
+    ['2. EVOLUCION POR JORNADA (GRAFICO DE BARRAS)','','','',''],
+    ['Fecha','Ventas ($)','Costos ($)','Ganancia Liquida ($)','Grafico Visual']
+  ];
+  const maxAbs=Math.max(1,...listaH.map(h=>Math.abs(h.gan||0)));
+  listaH.forEach(h=>{
+    const gan=h.gan||0,costos=(h.pago||0)+(h.gas||0);
+    const len=Math.max(1,Math.round((Math.abs(gan)/maxAbs)*18));
+    const bar=(gan>=0?'[+] ':'[-] ')+'█'.repeat(len);
+    R.push([h.iso,h.ven||0,costos,gan,bar]);
+  });
+  R.push([],['3. CAJAS COSECHADAS VS. VENDIDAS POR CATEGORIA','','','',''],['Categoria','Cajas Cosechadas','Cajas Vendidas','Saldo / Diferencia','Movimiento Visual']);
+  const cats=Array.from(new Set([...Object.keys(hvTot),...Object.keys(svTot)]));
+  if(cats.length){
+    const maxC=Math.max(1,...cats.map(k=>Math.max(hvTot[k]||0,svTot[k]||0)));
+    cats.forEach(k=>{
+      const c1=hvTot[k]||0,c2=svTot[k]||0,dif=c1-c2;
+      const b1='█'.repeat(Math.max(1,Math.round((c1/maxC)*12)));
+      R.push([k,c1,c2,dif,b1+' ('+c1+' cos / '+c2+' ven)']);
+    });
+  }else{
+    R.push(['Sin movimientos de cajas',0,0,0,'']);
+  }
+  R.push([],['4. DESGLOSE DE GASTOS POR TIPO','','','',''],['Categoria de Gasto','Monto ($)','% del Total','Distribucion Visual','']);
+  const gCats=Object.keys(gasTot);
+  if(gCats.length){
+    gCats.sort((a,b)=>gasTot[b]-gasTot[a]).forEach(k=>{
+      const val=gasTot[k]||0,pct=sumGas>0?Math.round((val/sumGas)*100):0;
+      const bar='█'.repeat(Math.max(1,Math.round((pct/100)*16)));
+      R.push([k,val,pct+'%',bar,'']);
+    });
+  }else{
+    R.push(['Sin gastos registrados',0,'0%','','']);
+  }
+  return R;
+}
+function exportarLibro(listaH,nombreBase){
+  const clean=v=>String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' ');
+  const rResumen=construirHojaResumen(listaH);
+  const rJornadas=[
+    ['Fecha','Cajas cosechadas','Detalle cosecha','Cajas vendidas','Detalle ventas','Ventas','Por cobrar','Pago trabajadores','Gastos','Ganancia liquida','Mitad nosotros','Mitad socio']
+  ].concat(listaH.map(h=>[h.iso,h.cj,clean(h.hc),h.cv||0,clean(h.vc),h.ven,h.pen,h.pago,h.gas,h.gan,h.a,h.b]));
+  const rTrab=[
+    ['Fecha','N° Trabajador','Nombre Trabajador','Cajas Realizadas','Detalle por Categoria','Monto Pagado']
+  ].concat(extraerTrabajadores(listaH,clean));
+
+  if(typeof XLSX!=='undefined'){
+    const wb=XLSX.utils.book_new();
+    const ws1=XLSX.utils.aoa_to_sheet(rResumen);
+    ws1['!cols']=[{wch:28},{wch:18},{wch:20},{wch:22},{wch:28}];
+    const ws2=XLSX.utils.aoa_to_sheet(rJornadas);
+    ws2['!cols']=[{wch:12},{wch:16},{wch:26},{wch:15},{wch:26},{wch:14},{wch:14},{wch:18},{wch:14},{wch:18},{wch:16},{wch:16}];
+    const ws3=XLSX.utils.aoa_to_sheet(rTrab);
+    ws3['!cols']=[{wch:12},{wch:15},{wch:24},{wch:18},{wch:30},{wch:16}];
+    XLSX.utils.book_append_sheet(wb,ws1,'Resumen Visual');
+    XLSX.utils.book_append_sheet(wb,ws2,'Historial Jornadas');
+    XLSX.utils.book_append_sheet(wb,ws3,'Detalle Trabajadores');
+    XLSX.writeFile(wb,nombreBase+'.xlsx');
+    toast('Excel (.xlsx) con 3 hojas descargado ✔');
+  }else{
+    const R=[].concat(rResumen,[],['=== HISTORIAL JORNADAS ==='],rJornadas,[],['=== DETALLE TRABAJADORES ==='],rTrab);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    a.download=nombreBase+'.csv';document.body.appendChild(a);a.click();a.remove();toast('Sin internet: descargado en CSV ✔')
+  }
 }
 function csvDia(id){const h=S.h.find(x=>x.id===id);if(!h)return;
-  const clean=v=>String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' ');
-  descargarCsv(filasDia(h,clean),'cuentas-del-campo-'+(h.iso||'dia')+'.csv')
+  exportarLibro([h],'cuentas-del-campo-'+(h.iso||'dia'))
 }
 function txt(){const t=tot(),L=['🍓 *CUENTAS DEL CAMPO*',hoy(),'','*COSECHA*'];
   S.w.filter(w=>wq(w)).forEach((w,i)=>{L.push('• #'+(i+1)+' '+w.n+': '+wq(w)+' cajas = '+m(wm(w)));w.b.forEach(e=>L.push('    '+kn(e.k)+': '+e.q+' × '+m(e.p)))});
@@ -485,32 +591,11 @@ function cerrar(){const t=tot();
     det:w.b.map(e=>kn(e.k)+': '+e.q+' ('+m(e.p)+')').join(' | '),
     pago:wm(w)
   }));
-  S.h.push({id:S.n++,d:hoy(),iso:new Date().toLocaleDateString('en-CA'),cj:t.cj,hc:brk(t.hv),cv:t.cv,vc:brk(t.sv),ven:t.ven,pen:t.pen,pago:t.pago,gas:t.gas,gan:t.gan,a:t.a,b:t.b,wd,txt:txt()});
+  const gd=S.g.map(x=>({cat:x.cat,name:x.name||'',m:x.m}));
+  S.h.push({id:S.n++,d:hoy(),iso:new Date().toLocaleDateString('en-CA'),cj:t.cj,hc:brk(t.hv),cv:t.cv,vc:brk(t.sv),ven:t.ven,pen:t.pen,pago:t.pago,gas:t.gas,gan:t.gan,a:t.a,b:t.b,wd,gd,txt:txt()});
   S.w.forEach(w=>w.b=[]);S.v=[];S.g=[];save();render();scrollTo(0,0);toast('Jornada guardada ✔ Listo para mañana')}
 function csv(){if(!S.h.length)return toast('Todavía no hay días guardados');
-  const clean=v=>String(v==null?'':v).replace(/;/g,',').replace(/[\r\n]+/g,' ');
-  const R=[
-    ['RESUMEN GENERAL POR JORNADA'],
-    ['Fecha','Cajas cosechadas','Detalle cosecha','Cajas vendidas','Detalle ventas','Ventas','Por cobrar','Pago trabajadores','Gastos','Ganancia liquida','Mitad nosotros','Mitad socio']
-  ].concat(S.h.map(h=>[h.iso,h.cj,clean(h.hc),h.cv||0,clean(h.vc),h.ven,h.pen,h.pago,h.gas,h.gan,h.a,h.b]));
-  R.push([],['DETALLE POR TRABAJADOR'],['Fecha','N° Trabajador','Nombre Trabajador','Cajas Realizadas','Detalle por Categoria','Monto Pagado']);
-  S.h.forEach(h=>{
-    if(Array.isArray(h.wd)&&h.wd.length){
-      h.wd.forEach(w=>R.push([h.iso,w.num,clean(w.n),w.c,clean(w.det),w.pago]));
-    }else if(h.txt){
-      const lines=h.txt.split('\n');let inC=false,idx=0,cur=null;
-      lines.forEach(ln=>{
-        if(ln==='*COSECHA*'){inC=true;return}
-        if(ln.startsWith('*Total cajas:'))inC=false;
-        if(!inC)return;
-        const m1=ln.match(/^• (?:#\d+\s+)?(.+?):\s+(\d+)\s+cajas\s+=\s+\$?([\d.]+)/);
-        if(m1){if(cur)R.push(cur);idx++;cur=[h.iso,idx,clean(m1[1]),+m1[2],'',num(m1[3])]}
-        else if(cur&&ln.startsWith('    ')){cur[4]+=(cur[4]?' | ':'')+clean(ln.trim())}
-      });
-      if(cur)R.push(cur);
-    }
-  });
-  descargarCsv(R,'historial-cuentas-del-campo.csv')}
+  exportarLibro(S.h,'historial-cuentas-del-campo')}
 render();
 </script>
 </body>
