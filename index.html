@@ -67,7 +67,6 @@ html.dark .b.g{color:#052e16}
 .sum2{display:flex;justify-content:space-between;font-size:calc(28px * var(--scale));font-weight:800;margin:8px 0 12px}
 .row,.row2,.grid2{display:grid;gap:10px;margin-top:10px}
 .row{grid-template-columns:repeat(3,1fr)}.row2,.grid2{grid-template-columns:1fr 1fr}
-.row3{display:grid;grid-template-columns:1fr 2fr 2fr;gap:10px}
 .item{border:3px solid var(--l);border-radius:12px;padding:12px;margin:10px 0;display:grid;gap:8px;background:var(--bg)}
 .amt{font-size:calc(28px * var(--scale));font-weight:800}
 .ln{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--l)}
@@ -129,7 +128,7 @@ S.v.forEach(x=>{
   }
 });
 delete S.p;
-let tab='c',optOpen=false,cf={k:S.cat[0].id,editW:null,editCat:false,confirmDelW:null},vf={ch:'Feria',cli:'',mode:'caja',paid:true,k:S.cat[0].id,items:[]},gf={cat:'Bencina/Transporte',name:''},xf={confirmDelH:null},tm;
+let tab='c',optOpen=false,cf={k:S.cat[0].id,editW:null,editCat:false,confirmDelW:null},vf={ch:'Feria',cli:'',mode:'caja',paid:true,k:S.cat[0].id,items:[]},gf={cat:'Bencina',name:''},xf={confirmDelH:null},tm;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>parseInt(String(v).replace(/\D/g,''),10)||0;
@@ -255,8 +254,7 @@ ${S.w.map((w,idx)=>`<div class="card">
       <button class="b s w" onclick="delBatch(${w.id},${bIdx})">Eliminar ${e.q} de ${m(e.p)}</button>
     </div>
   </div>`).join('')}
-  <div class="row3" style="margin-top:12px">
-    <button class="b big" onclick="box(${w.id},-1)">−1</button>
+  <div class="row2" style="margin-top:12px">
     <button class="b big r" onclick="box(${w.id},1)">+1 Caja</button>
     <button class="b big p" onclick="box(${w.id},5)">+5 Cajas</button>
   </div>
@@ -267,7 +265,6 @@ function setK(id){cf.k=id;cf.editCat=false;render()}
 function setP(v){const n=num(v);if(!n){toast('Escribe un valor mayor a cero');return render()}cat(cf.k).p=n;save();render()}
 function box(id,d){const w=S.w.find(x=>x.id===id),k=cf.k;
   if(d>0){const p=cat(k).p,e=w.b.find(e=>e.k==k&&e.p==p);if(e)e.q+=d;else w.b.push({k,p,q:d})}
-  else{const e=w.b.slice().reverse().find(e=>e.k==k);if(!e)return toast(w.n+' no tiene cajas de '+kn(k)+' para quitar');e.q--;if(!e.q)w.b=w.b.filter(x=>x!==e)}
   save();render()}
 function decBatch(wId,bIdx){const w=S.w.find(x=>x.id===wId),e=w&&w.b[bIdx];if(!e)return;
   e.q--;if(e.q<=0)w.b.splice(bIdx,1);save();render();toast('Quitada 1 caja de '+kn(e.k)+' ('+m(e.p)+')')}
@@ -384,7 +381,7 @@ function delV(id){if(confirm('¿Borrar esta venta?')){S.v=S.v.filter(v=>v.id!==i
 function vG(){const t=tot();return `
 <div class="sum"><div><small>Gastos de hoy</small><b>${m(t.gas)}</b></div><div><small>Anotados</small><b>${S.g.length}</b></div></div>
 <div class="card"><h2>Anotar gasto</h2><label>¿En qué se gastó?</label>
-<div class="grid2">${['Bencina/Transporte','Fertilizantes/Insumos','Agua/Luz','Otros'].map(c=>`<button class="b ${gf.cat==c?'sel':''}" onclick="pickGCat('${c}',this)">${c}</button>`).join('')}</div>
+<div class="grid2">${['Bencina','Fertilizante','Agua','Otros'].map(c=>`<button class="b ${gf.cat==c?'sel':''}" onclick="pickGCat('${c}',this)">${c}</button>`).join('')}</div>
 <div id="fg_name" ${gf.cat==='Otros'?'':'hidden'}><label for="gname">Nombre del gasto</label><input id="gname" value="${esc(gf.name)}" oninput="gf.name=this.value" placeholder="Ej: Comida"></div>
 <label for="gm">Monto ($)</label><input id="gm" inputmode="numeric" placeholder="0">
 <label for="gn">Nota (opcional)</label><input id="gn" maxlength="60" placeholder="Ej: 20 litros">
